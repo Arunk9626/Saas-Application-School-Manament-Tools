@@ -1,0 +1,6 @@
+{
+  "name": "Software Solutions Technology — Smart HRMS & School Management",
+  "description": "Commercial multi-tenant Office HRMS, School Management System, and Centralized Deployment SaaS platform by Software Solutions Technology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

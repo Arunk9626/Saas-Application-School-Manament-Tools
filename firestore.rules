@@ -1,0 +1,421 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'arunk9626@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOrgOwner(orgId) {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'orgId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'orgId', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['super_admin', 'org_admin', 'hr_manager', 'employee', 'school_admin', 'teacher', 'parent']
+        && data.orgId is string && data.orgId.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['id', 'name', 'orgCode', 'type', 'subdomain', 'plan', 'billingCycle', 'status', 'employeeLimit', 'studentLimit', 'ownerUid', 'ownerEmail', 'pfRate', 'esiRate', 'ptAmount', 'tdsRate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'orgCode', 'type', 'subdomain', 'customDomain', 'plan', 'billingCycle', 'status', 'trialEndsAt', 'employeeLimit', 'studentLimit', 'ownerUid', 'ownerEmail', 'pfRate', 'esiRate', 'ptAmount', 'tdsRate', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 140
+        && data.orgCode is string && data.orgCode.size() >= 2 && data.orgCode.size() <= 40
+        && data.type in ['office', 'school']
+        && data.subdomain is string && data.subdomain.size() >= 2 && data.subdomain.size() <= 120
+        && (!('customDomain' in data) || (data.customDomain is string && data.customDomain.size() <= 140))
+        && data.plan in ['Starter', 'Professional', 'Enterprise', 'School Basic', 'School Professional']
+        && data.billingCycle in ['monthly', 'quarterly', 'half-yearly', 'annual', 'trial']
+        && data.status in ['active', 'trial', 'suspended', 'expired']
+        && (!('trialEndsAt' in data) || (data.trialEndsAt is string && data.trialEndsAt.size() <= 40))
+        && data.employeeLimit is int && data.employeeLimit >= 0 && data.employeeLimit <= 1000000
+        && data.studentLimit is int && data.studentLimit >= 0 && data.studentLimit <= 1000000
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160
+        && data.pfRate is number && data.pfRate >= 0 && data.pfRate <= 50
+        && data.esiRate is number && data.esiRate >= 0 && data.esiRate <= 50
+        && data.ptAmount is number && data.ptAmount >= 0 && data.ptAmount <= 10000
+        && data.tdsRate is number && data.tdsRate >= 0 && data.tdsRate <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDeployment(data) {
+      return data.keys().hasAll(['id', 'orgId', 'orgName', 'orgType', 'subdomain', 'hostingProvider', 'stage', 'progress', 'sslStatus', 'dbStatus', 'biometricStatus', 'whatsappStatus', 'assignedEngineer', 'version', 'notes', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'orgName', 'orgType', 'subdomain', 'hostingProvider', 'stage', 'progress', 'sslStatus', 'dbStatus', 'biometricStatus', 'whatsappStatus', 'assignedEngineer', 'version', 'notes', 'ownerUid', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.orgName is string && data.orgName.size() >= 2 && data.orgName.size() <= 140
+        && data.orgType in ['office', 'school']
+        && data.subdomain is string && data.subdomain.size() >= 2 && data.subdomain.size() <= 140
+        && data.hostingProvider is string && data.hostingProvider.size() >= 2 && data.hostingProvider.size() <= 80
+        && data.stage in ['New Request', 'Pending', 'In Progress', 'Configuration', 'Testing', 'Ready for Installation', 'Live', 'Maintenance', 'Suspended', 'Failed']
+        && data.progress is int && data.progress >= 0 && data.progress <= 100
+        && data.sslStatus in ['Pending', 'Active', 'Failed']
+        && data.dbStatus in ['Pending', 'Provisioned', 'Failed']
+        && data.biometricStatus in ['Not Required', 'Configured', 'Active']
+        && data.whatsappStatus in ['Pending', 'Connected']
+        && data.assignedEngineer is string && data.assignedEngineer.size() <= 100
+        && data.version is string && data.version.size() <= 40
+        && data.notes is string && data.notes.size() <= 1000
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'empCode', 'fullName', 'email', 'phone', 'department', 'designation', 'shift', 'employmentType', 'basicSalary', 'hra', 'allowances', 'status', 'joiningDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'empCode', 'fullName', 'email', 'phone', 'department', 'designation', 'shift', 'employmentType', 'basicSalary', 'hra', 'allowances', 'status', 'joiningDate', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.empCode is string && data.empCode.size() >= 1 && data.empCode.size() <= 40
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 30
+        && data.department is string && data.department.size() <= 80
+        && data.designation is string && data.designation.size() <= 80
+        && data.shift in ['Morning', 'General', 'Evening', 'Night', 'Rotational']
+        && data.employmentType in ['Full-Time', 'Contract', 'Intern']
+        && data.basicSalary is number && data.basicSalary >= 0
+        && data.hra is number && data.hra >= 0
+        && data.allowances is number && data.allowances >= 0
+        && data.status in ['Active', 'On Leave', 'Resigned']
+        && data.joiningDate is string && data.joiningDate.size() <= 30
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'personId', 'personName', 'date', 'checkIn', 'checkOut', 'method', 'status', 'hoursWorked', 'createdAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'personId', 'personName', 'date', 'checkIn', 'checkOut', 'method', 'status', 'hoursWorked', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.personId is string && data.personId.size() <= 128
+        && data.personName is string && data.personName.size() <= 120
+        && data.date is string && data.date.size() <= 20
+        && data.checkIn is string && data.checkIn.size() <= 20
+        && data.checkOut is string && data.checkOut.size() <= 20
+        && data.method in ['Biometric', 'Geo-Location', 'QR Code', 'Web Portal']
+        && data.status in ['Present', 'Late', 'Half-Day', 'Absent']
+        && data.hoursWorked is number && data.hoursWorked >= 0 && data.hoursWorked <= 24
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeave(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'employeeId', 'employeeName', 'leaveType', 'fromDate', 'toDate', 'days', 'reason', 'status', 'reviewerNote', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'employeeId', 'employeeName', 'leaveType', 'fromDate', 'toDate', 'days', 'reason', 'status', 'reviewerNote', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.employeeId is string && data.employeeId.size() <= 128
+        && data.employeeName is string && data.employeeName.size() <= 120
+        && data.leaveType in ['Casual Leave', 'Sick Leave', 'Earned Leave', 'Annual Leave', 'Comp-Off']
+        && data.fromDate is string && data.fromDate.size() <= 20
+        && data.toDate is string && data.toDate.size() <= 20
+        && data.days is int && data.days >= 1 && data.days <= 365
+        && data.reason is string && data.reason.size() <= 400
+        && data.status in ['Pending', 'Approved', 'Rejected']
+        && data.reviewerNote is string && data.reviewerNote.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayroll(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'employeeId', 'employeeName', 'month', 'grossPay', 'pfDeduction', 'esiDeduction', 'ptDeduction', 'tdsDeduction', 'netPay', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'employeeId', 'employeeName', 'month', 'grossPay', 'pfDeduction', 'esiDeduction', 'ptDeduction', 'tdsDeduction', 'netPay', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.employeeId is string && data.employeeId.size() <= 128
+        && data.employeeName is string && data.employeeName.size() <= 120
+        && data.month is string && data.month.size() <= 20
+        && data.grossPay is number && data.grossPay >= 0
+        && data.pfDeduction is number && data.pfDeduction >= 0
+        && data.esiDeduction is number && data.esiDeduction >= 0
+        && data.ptDeduction is number && data.ptDeduction >= 0
+        && data.tdsDeduction is number && data.tdsDeduction >= 0
+        && data.netPay is number && data.netPay >= 0
+        && data.status in ['Processed', 'Approved', 'Disbursed']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'admissionNo', 'fullName', 'className', 'section', 'parentName', 'parentPhone', 'attendanceToday', 'feeDue', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'admissionNo', 'fullName', 'className', 'section', 'parentName', 'parentPhone', 'attendanceToday', 'feeDue', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.admissionNo is string && data.admissionNo.size() <= 40
+        && data.fullName is string && data.fullName.size() <= 120
+        && data.className is string && data.className.size() <= 40
+        && data.section is string && data.section.size() <= 20
+        && data.parentName is string && data.parentName.size() <= 120
+        && data.parentPhone is string && data.parentPhone.size() <= 30
+        && data.attendanceToday in ['Present', 'Absent', 'Late', 'Half-Day']
+        && data.feeDue is number && data.feeDue >= 0
+        && data.status in ['Active', 'TC Issued']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFee(data) {
+      return data.keys().hasAll(['id', 'orgId', 'ownerUid', 'studentId', 'studentName', 'feeType', 'amount', 'paymentMode', 'receiptNo', 'status', 'paidDate', 'createdAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'ownerUid', 'studentId', 'studentName', 'feeType', 'amount', 'paymentMode', 'receiptNo', 'status', 'paidDate', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.studentId is string && data.studentId.size() <= 128
+        && data.studentName is string && data.studentName.size() <= 120
+        && data.feeType in ['Tuition', 'Admission', 'Transport', 'Examination']
+        && data.amount is number && data.amount >= 0
+        && data.paymentMode in ['Razorpay', 'Cashfree', 'Stripe', 'UPI', 'Bank Transfer']
+        && data.receiptNo is string && data.receiptNo.size() <= 40
+        && data.status in ['Paid', 'Pending', 'Overdue']
+        && data.paidDate is string && data.paidDate.size() <= 20
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTicket(data) {
+      return data.keys().hasAll(['id', 'orgId', 'orgName', 'ownerUid', 'subject', 'category', 'priority', 'status', 'description', 'assignedTo', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'orgId', 'orgName', 'ownerUid', 'subject', 'category', 'priority', 'status', 'description', 'assignedTo', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.orgId)
+        && data.orgName is string && data.orgName.size() <= 140
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 180
+        && data.category in ['Technical', 'Attendance', 'Payroll', 'Customization', 'Integration']
+        && data.priority in ['Low', 'Medium', 'High', 'Critical']
+        && data.status in ['Open', 'In Progress', 'Resolved', 'Closed']
+        && data.description is string && data.description.size() <= 1500
+        && data.assignedTo is string && data.assignedTo.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'email', 'phone', 'company', 'segment', 'inquiryType', 'message', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'name', 'email', 'phone', 'company', 'segment', 'inquiryType', 'message', 'createdAt'])
+        && isValidId(data.id)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 30
+        && data.company is string && data.company.size() <= 140
+        && data.segment in ['office', 'school']
+        && data.inquiryType in ['demo', 'contact', 'trial']
+        && data.message is string && data.message.size() <= 1200
+        && data.createdAt is timestamp;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create, update, delete: if isSuperAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role == 'org_admin'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && (
+          (request.auth.uid == userId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'orgId', 'updatedAt'])
+            && incoming().uid == existing().uid
+            && incoming().role == existing().role
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time)
+          || (isSuperAdmin() && incoming().updatedAt == request.time)
+        );
+      allow delete: if isSuperAdmin();
+    }
+
+    match /organizations/{orgId} {
+      allow get: if isSignedIn() && isValidId(orgId) && (existing().ownerUid == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(orgId)
+        && isValidOrganization(incoming())
+        && incoming().id == orgId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(orgId)
+        && isValidOrganization(incoming())
+        && (
+          (existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'customDomain', 'pfRate', 'esiRate', 'ptAmount', 'tdsRate', 'updatedAt'])
+            && incoming().ownerUid == existing().ownerUid
+            && incoming().createdAt == existing().createdAt
+            && incoming().updatedAt == request.time)
+          || (isSuperAdmin() && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time)
+        );
+      allow delete: if isSuperAdmin() && isValidId(orgId);
+
+      match /employees/{empId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(empId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(empId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidEmployee(incoming()) && incoming().orgId == orgId && incoming().id == empId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(empId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidEmployee(incoming()) && incoming().orgId == existing().orgId && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(empId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+
+      match /attendance/{attId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(attId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(attId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidAttendance(incoming()) && incoming().orgId == orgId && incoming().id == attId && incoming().createdAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(attId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidAttendance(incoming()) && incoming().orgId == existing().orgId && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(attId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+
+      match /leaves/{leaveId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(leaveId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(leaveId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidLeave(incoming()) && incoming().orgId == orgId && incoming().id == leaveId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(leaveId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidLeave(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewerNote', 'updatedAt'])
+          && incoming().orgId == existing().orgId && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(leaveId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+
+      match /payrolls/{payrollId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(payrollId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(payrollId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidPayroll(incoming()) && incoming().orgId == orgId && incoming().id == payrollId && incoming().createdAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(payrollId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidPayroll(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['status']) && incoming().createdAt == existing().createdAt;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(payrollId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+
+      match /students/{studentId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(studentId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(studentId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidStudent(incoming()) && incoming().orgId == orgId && incoming().id == studentId && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(studentId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidStudent(incoming()) && incoming().orgId == existing().orgId && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(studentId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+
+      match /fees/{feeId} {
+        allow get: if isSignedIn() && isValidId(orgId) && isValidId(feeId) && (isOrgOwner(orgId) || isSuperAdmin());
+        allow list: if isSignedIn() && isValidId(orgId) && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+        allow create: if isVerifiedUser() && isValidId(orgId) && isValidId(feeId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidFee(incoming()) && incoming().orgId == orgId && incoming().id == feeId && incoming().createdAt == request.time;
+        allow update: if isVerifiedUser() && isValidId(orgId) && isValidId(feeId) && (isOrgOwner(orgId) || isSuperAdmin())
+          && isValidFee(incoming()) && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentMode', 'paidDate']) && incoming().createdAt == existing().createdAt;
+        allow delete: if isVerifiedUser() && isValidId(orgId) && isValidId(feeId) && (isOrgOwner(orgId) || isSuperAdmin());
+      }
+    }
+
+    match /deployments/{deploymentId} {
+      allow get: if isSignedIn() && isValidId(deploymentId) && (existing().ownerUid == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(deploymentId)
+        && isValidDeployment(incoming())
+        && incoming().id == deploymentId
+        && exists(/databases/$(database)/documents/organizations/$(incoming().orgId))
+        && (incoming().ownerUid == request.auth.uid || isSuperAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(deploymentId)
+        && isValidDeployment(incoming())
+        && (
+          isSuperAdmin()
+          || (existing().ownerUid == request.auth.uid && incoming().ownerUid == existing().ownerUid && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt']))
+        )
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isSuperAdmin() && isValidId(deploymentId);
+    }
+
+    match /tickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (existing().ownerUid == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidTicket(incoming())
+        && incoming().id == ticketId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(ticketId)
+        && isValidTicket(incoming())
+        && (isSuperAdmin() || (existing().ownerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'description', 'updatedAt'])))
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isSuperAdmin() && isValidId(ticketId);
+    }
+
+    match /leads/{leadId} {
+      allow get: if isSignedIn() && isValidId(leadId) && (existing().ownerUid == request.auth.uid || isSuperAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || isSuperAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().id == leadId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isSuperAdmin() && isValidId(leadId);
+    }
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Platform user profile linked to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "org_admin", "hr_manager", "employee", "school_admin", "teacher", "parent"] },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "orgId", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Tenant organization (Corporate Office or School/Institution).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "orgCode": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "type": { "type": "string", "enum": ["office", "school"] },
+        "subdomain": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customDomain": { "type": "string", "maxLength": 140 },
+        "plan": { "type": "string", "enum": ["Starter", "Professional", "Enterprise", "School Basic", "School Professional"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "quarterly", "half-yearly", "annual", "trial"] },
+        "status": { "type": "string", "enum": ["active", "trial", "suspended", "expired"] },
+        "trialEndsAt": { "type": "string", "maxLength": 40 },
+        "employeeLimit": { "type": "integer" },
+        "studentLimit": { "type": "integer" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "pfRate": { "type": "number" },
+        "esiRate": { "type": "number" },
+        "ptAmount": { "type": "number" },
+        "tdsRate": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "orgCode", "type", "subdomain", "plan", "billingCycle", "status", "employeeLimit", "studentLimit", "ownerUid", "ownerEmail", "pfRate", "esiRate", "ptAmount", "tdsRate", "createdAt", "updatedAt"]
+    },
+    "Deployment": {
+      "title": "Deployment",
+      "description": "Customer provisioning and deployment lifecycle tracker.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgName": { "type": "string", "maxLength": 140 },
+        "orgType": { "type": "string", "enum": ["office", "school"] },
+        "subdomain": { "type": "string", "maxLength": 140 },
+        "hostingProvider": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["New Request", "Pending", "In Progress", "Configuration", "Testing", "Ready for Installation", "Live", "Maintenance", "Suspended", "Failed"] },
+        "progress": { "type": "integer" },
+        "sslStatus": { "type": "string", "enum": ["Pending", "Active", "Failed"] },
+        "dbStatus": { "type": "string", "enum": ["Pending", "Provisioned", "Failed"] },
+        "biometricStatus": { "type": "string", "enum": ["Not Required", "Configured", "Active"] },
+        "whatsappStatus": { "type": "string", "enum": ["Pending", "Connected"] },
+        "assignedEngineer": { "type": "string", "maxLength": 100 },
+        "version": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "orgName", "orgType", "subdomain", "hostingProvider", "stage", "progress", "sslStatus", "dbStatus", "biometricStatus", "whatsappStatus", "assignedEngineer", "version", "notes", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Corporate employee record isolated per organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "empCode": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "department": { "type": "string", "maxLength": 80 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "shift": { "type": "string", "enum": ["Morning", "General", "Evening", "Night", "Rotational"] },
+        "employmentType": { "type": "string", "enum": ["Full-Time", "Contract", "Intern"] },
+        "basicSalary": { "type": "number" },
+        "hra": { "type": "number" },
+        "allowances": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "On Leave", "Resigned"] },
+        "joiningDate": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "empCode", "fullName", "email", "phone", "department", "designation", "shift", "employmentType", "basicSalary", "hra", "allowances", "status", "joiningDate", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily employee or staff attendance log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "personId": { "type": "string", "maxLength": 128 },
+        "personName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "checkIn": { "type": "string", "maxLength": 20 },
+        "checkOut": { "type": "string", "maxLength": 20 },
+        "method": { "type": "string", "enum": ["Biometric", "Geo-Location", "QR Code", "Web Portal"] },
+        "status": { "type": "string", "enum": ["Present", "Late", "Half-Day", "Absent"] },
+        "hoursWorked": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "personId", "personName", "date", "checkIn", "checkOut", "method", "status", "hoursWorked", "createdAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Employee leave application and approval workflow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "leaveType": { "type": "string", "enum": ["Casual Leave", "Sick Leave", "Earned Leave", "Annual Leave", "Comp-Off"] },
+        "fromDate": { "type": "string", "maxLength": 20 },
+        "toDate": { "type": "string", "maxLength": 20 },
+        "days": { "type": "integer" },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "reviewerNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "employeeId", "employeeName", "leaveType", "fromDate", "toDate", "days", "reason", "status", "reviewerNote", "createdAt", "updatedAt"]
+    },
+    "PayrollRun": {
+      "title": "PayrollRun",
+      "description": "Monthly processed payroll record for an employee.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "month": { "type": "string", "maxLength": 20 },
+        "grossPay": { "type": "number" },
+        "pfDeduction": { "type": "number" },
+        "esiDeduction": { "type": "number" },
+        "ptDeduction": { "type": "number" },
+        "tdsDeduction": { "type": "number" },
+        "netPay": { "type": "number" },
+        "status": { "type": "string", "enum": ["Processed", "Approved", "Disbursed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "employeeId", "employeeName", "month", "grossPay", "pfDeduction", "esiDeduction", "ptDeduction", "tdsDeduction", "netPay", "status", "createdAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "School student profile isolated per school organization.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "admissionNo": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "className": { "type": "string", "maxLength": 40 },
+        "section": { "type": "string", "maxLength": 20 },
+        "parentName": { "type": "string", "maxLength": 120 },
+        "parentPhone": { "type": "string", "maxLength": 30 },
+        "attendanceToday": { "type": "string", "enum": ["Present", "Absent", "Late", "Half-Day"] },
+        "feeDue": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "TC Issued"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "admissionNo", "fullName", "className", "section", "parentName", "parentPhone", "attendanceToday", "feeDue", "status", "createdAt", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "School fee invoice and payment receipt.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "feeType": { "type": "string", "enum": ["Tuition", "Admission", "Transport", "Examination"] },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Razorpay", "Cashfree", "Stripe", "UPI", "Bank Transfer"] },
+        "receiptNo": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Paid", "Pending", "Overdue"] },
+        "paidDate": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "ownerUid", "studentId", "studentName", "feeType", "amount", "paymentMode", "receiptNo", "status", "paidDate", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer technical or customization support ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "orgName": { "type": "string", "maxLength": 140 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Technical", "Attendance", "Payroll", "Customization", "Integration"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Open", "In Progress", "Resolved", "Closed"] },
+        "description": { "type": "string", "maxLength": 1500 },
+        "assignedTo": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orgId", "orgName", "ownerUid", "subject", "category", "priority", "status", "description", "assignedTo", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Sales inquiry or demo request submitted by authenticated prospective customer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "company": { "type": "string", "maxLength": 140 },
+        "segment": { "type": "string", "enum": ["office", "school"] },
+        "inquiryType": { "type": "string", "enum": ["demo", "contact", "trial"] },
+        "message": { "type": "string", "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "email", "phone", "company", "segment", "inquiryType", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles keyed by Firebase Auth UID."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Isolated tenant organizations."
+    },
+    "/organizations/{orgId}/employees/{empId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Organization employee directory."
+    },
+    "/organizations/{orgId}/attendance/{attId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Organization attendance logs."
+    },
+    "/organizations/{orgId}/leaves/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Organization leave applications."
+    },
+    "/organizations/{orgId}/payrolls/{payrollId}": {
+      "schema": { "$ref": "#/entities/PayrollRun" },
+      "description": "Organization monthly payroll runs."
+    },
+    "/organizations/{orgId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "School student directory."
+    },
+    "/organizations/{orgId}/fees/{feeId}": {
+      "schema": { "$ref": "#/entities/FeePayment" },
+      "description": "School fee collection receipts."
+    },
+    "/deployments/{deploymentId}": {
+      "schema": { "$ref": "#/entities/Deployment" },
+      "description": "Centralized customer deployment tracker."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Sales demo and contact inquiries."
+    }
+  }
+}
