@@ -14,6 +14,7 @@ import {
   Mail,
   Menu,
   MessageCircle,
+  MapPin,
   Phone,
   Server,
   ShieldCheck,
@@ -26,6 +27,7 @@ import { PRICING_TIERS } from '../data/seedData';
 import { PUBLIC_DIRECTORY_GROUPS, SUB_PAGE_SPECS } from '../data/publicPagesContent';
 import { formatINR } from '../utils/exportUtils';
 import { HorizontalBarChart, TrendLineChart } from './AnalyticsCharts';
+import { KalkajiOfficeMap } from './KalkajiOfficeMap';
 import type { BillingCycle, OrgType, PublicPageSlug, SubscriptionPlan } from '../types/hrms';
 
 function ImageFrame({
@@ -304,16 +306,24 @@ export function PublicWebsite() {
       {/* Clean Quiet Footer */}
       <footer className="bg-slate-900 text-slate-300 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-6 py-14">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-slate-800">
-            <div className="lg:col-span-1">
-              <p className="text-base font-bold text-white mb-3">Software Solutions Technology</p>
-              <p className="text-sm text-slate-400 leading-relaxed mb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-10 border-b border-slate-800">
+            <div className="lg:col-span-1 space-y-2.5">
+              <p className="text-base font-bold text-white uppercase tracking-tight">
+                SOFTWARE SOLUTIONS TECHNOLOGY
+              </p>
+              <p className="text-xs font-mono text-blue-300">
+                UDYAM REGISTRATION NUMBER: UDYAM-DL-08-0125659
+              </p>
+              <p className="text-sm text-slate-400 leading-relaxed">
                 Smart HRMS — Multi-tenant Office Workforce, Biometric Payroll, and School Management
                 SaaS engineered for India and global enterprises.
               </p>
-              <p className="text-xs text-slate-400 font-mono">
-                softwaresolutiontechnology.com
-              </p>
+              <div className="pt-2 space-y-1 text-xs text-slate-400">
+                <p className="text-slate-200 font-medium">Enterprise Licensing & RFP Desk</p>
+                <p>New Delhi, Mumbai & Bangalore Operations</p>
+                <p>Location: Virtual Office — Kalkaji, New Delhi</p>
+                <p className="font-mono text-slate-300 pt-1">softwaresolutiontechnology.com</p>
+              </div>
             </div>
 
             {PUBLIC_DIRECTORY_GROUPS.map((grp) => (
@@ -336,12 +346,56 @@ export function PublicWebsite() {
             ))}
           </div>
 
+          <div className="py-7 border-b border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
+            <div>
+              <p className="text-slate-400 font-medium mb-1">Procurement · For Quotations</p>
+              <a
+                href="mailto:sales@softwaresolutionstechnology.com"
+                className="text-white font-mono hover:text-blue-300 transition-colors"
+              >
+                sales@softwaresolutionstechnology.com
+              </a>
+            </div>
+            <div>
+              <p className="text-slate-400 font-medium mb-1">Technical Support</p>
+              <a
+                href="mailto:technicalsupport@softwaresolutionstechnology.com"
+                className="text-white font-mono hover:text-blue-300 transition-colors"
+              >
+                technicalsupport@softwaresolutionstechnology.com
+              </a>
+            </div>
+            <div>
+              <p className="text-slate-400 font-medium mb-1">General Inquiry</p>
+              <a
+                href="mailto:Rekha@softwaresolutionstechnology.com"
+                className="text-white font-mono hover:text-blue-300 transition-colors"
+              >
+                Rekha@softwaresolutionstechnology.com
+              </a>
+            </div>
+          </div>
+
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
             <p>
-              © {new Date().getFullYear()} Software Solutions Technology. All rights reserved. DPDP
-              Act Compliant Multi-Tenant SaaS.
+              © {new Date().getFullYear()} SOFTWARE SOLUTIONS TECHNOLOGY (UDYAM-DL-08-0125659). All
+              rights reserved · Virtual Office, Kalkaji, New Delhi.
             </p>
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={() => goPage('terms')}
+                className="text-slate-300 hover:text-white cursor-pointer"
+              >
+                Terms & Conditions
+              </button>
+              <button
+                type="button"
+                onClick={() => goPage('contact')}
+                className="text-slate-300 hover:text-white cursor-pointer"
+              >
+                Kalkaji Map
+              </button>
               <a
                 href="https://wa.me/919820000000?text=Hello%20Software%20Solutions%20Technology%2C%20I%20would%20like%20a%20Smart%20HRMS%20demo."
                 target="_blank"
@@ -1056,6 +1110,102 @@ function HomeLandingView({ goPage }: { goPage: (slug: PublicPageSlug) => void })
           </div>
         </div>
       </section>
+
+      {/* Enterprise Registration, Contact Desks & Kalkaji Location Map */}
+      <section className="bg-slate-50 border-t border-slate-200 py-14">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <p className="text-xs font-semibold text-blue-700 mb-1.5">
+                Registered Enterprise & Operations Desk
+              </p>
+              <h2 className="text-2xl font-bold text-slate-900">
+                SOFTWARE SOLUTIONS TECHNOLOGY
+              </h2>
+              <p className="text-xs font-mono text-slate-700 mt-1">
+                UDYAM REGISTRATION NUMBER: UDYAM-DL-08-0125659
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3 text-sm">
+              <div>
+                <p className="text-xs font-semibold text-slate-500">Desk & Operations</p>
+                <p className="text-slate-900 font-medium">Enterprise Licensing & RFP Desk</p>
+                <p className="text-slate-600 text-xs mt-0.5">
+                  New Delhi, Mumbai & Bangalore Operations
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100">
+                <p className="text-xs font-semibold text-slate-500">Location</p>
+                <p className="text-slate-900 font-medium inline-flex items-center gap-1.5 mt-0.5">
+                  <MapPin className="w-4 h-4 text-blue-700 shrink-0" />
+                  <span>Virtual Office — Kalkaji, New Delhi</span>
+                </p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <p className="text-xs font-semibold text-slate-500">Procurement & Support Channels</p>
+                <p className="text-xs text-slate-700">
+                  <span className="font-semibold text-slate-900">For Quotations: </span>
+                  <a
+                    href="mailto:sales@softwaresolutionstechnology.com"
+                    className="text-blue-700 font-mono hover:underline"
+                  >
+                    sales@softwaresolutionstechnology.com
+                  </a>
+                </p>
+                <p className="text-xs text-slate-700">
+                  <span className="font-semibold text-slate-900">Technical Support: </span>
+                  <a
+                    href="mailto:technicalsupport@softwaresolutionstechnology.com"
+                    className="text-blue-700 font-mono hover:underline"
+                  >
+                    technicalsupport@softwaresolutionstechnology.com
+                  </a>
+                </p>
+                <p className="text-xs text-slate-700">
+                  <span className="font-semibold text-slate-900">General Inquiry: </span>
+                  <a
+                    href="mailto:Rekha@softwaresolutionstechnology.com"
+                    className="text-blue-700 font-mono hover:underline"
+                  >
+                    Rekha@softwaresolutionstechnology.com
+                  </a>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => goPage('terms')}
+                className="px-4 py-2 text-xs font-semibold bg-white border border-slate-300 text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                Terms & Conditions
+              </button>
+              <button
+                type="button"
+                onClick={() => goPage('contact')}
+                className="px-4 py-2 text-xs font-semibold bg-blue-700 text-white rounded-lg hover:bg-blue-800 cursor-pointer"
+              >
+                Contact Enterprise Desk
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Kalkaji, New Delhi Map Location</p>
+                <p className="text-xs text-slate-500">
+                  SOFTWARE SOLUTIONS TECHNOLOGY · Virtual Office
+                </p>
+              </div>
+              <span className="text-xs font-mono text-slate-600">UDYAM-DL-08-0125659</span>
+            </div>
+            <KalkajiOfficeMap />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
@@ -1746,18 +1896,69 @@ function ContactAndDemoView({
         </p>
 
         <div className="space-y-4 pt-4 border-t border-slate-200 text-sm text-slate-700">
-          <div className="flex items-center gap-3">
-            <Globe className="w-4 h-4 text-blue-700" />
-            <span>softwaresolutiontechnology.com</span>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1.5">
+            <p className="text-xs font-bold text-slate-900">
+              NAME OF ENTERPRISE: SOFTWARE SOLUTIONS TECHNOLOGY
+            </p>
+            <p className="text-xs font-mono text-blue-700">
+              UDYAM REGISTRATION NUMBER: UDYAM-DL-08-0125659
+            </p>
+            <p className="text-xs text-slate-700">
+              Enterprise Licensing & RFP Desk · New Delhi, Mumbai & Bangalore Operations
+            </p>
+            <p className="text-xs text-slate-700 inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+              <span>Location: Virtual Office — Kalkaji, New Delhi</span>
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <Mail className="w-4 h-4 text-blue-700" />
-            <span>sales@softwaresolutiontechnology.com</span>
+
+          <div className="space-y-2.5">
+            <div className="flex items-start gap-3">
+              <Mail className="w-4 h-4 text-blue-700 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-slate-900">Procurement · For Quotations</p>
+                <a
+                  href="mailto:sales@softwaresolutionstechnology.com"
+                  className="text-xs font-mono text-blue-700 hover:underline"
+                >
+                  sales@softwaresolutionstechnology.com
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Mail className="w-4 h-4 text-blue-700 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-slate-900">Technical Support</p>
+                <a
+                  href="mailto:technicalsupport@softwaresolutionstechnology.com"
+                  className="text-xs font-mono text-blue-700 hover:underline"
+                >
+                  technicalsupport@softwaresolutionstechnology.com
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Mail className="w-4 h-4 text-blue-700 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-xs font-semibold text-slate-900">General Inquiry</p>
+                <a
+                  href="mailto:Rekha@softwaresolutionstechnology.com"
+                  className="text-xs font-mono text-blue-700 hover:underline"
+                >
+                  Rekha@softwaresolutionstechnology.com
+                </a>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <Globe className="w-4 h-4 text-blue-700 shrink-0" />
+              <span className="text-xs font-mono">softwaresolutiontechnology.com</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <Phone className="w-4 h-4 text-blue-700 shrink-0" />
+              <span className="text-xs">+91 98200 00000 (India & International Desk)</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Phone className="w-4 h-4 text-blue-700" />
-            <span>+91 98200 00000 (India & International Desk)</span>
-          </div>
+
           <a
             href="https://wa.me/919820000000?text=Hello%20Software%20Solutions%20Technology%2C%20I%20would%20like%20to%20discuss%20Smart%20HRMS."
             target="_blank"
@@ -1767,6 +1968,13 @@ function ContactAndDemoView({
             <MessageCircle className="w-4 h-4" />
             <span>Chat on WhatsApp Now</span>
           </a>
+
+          <div className="pt-4 border-t border-slate-200">
+            <p className="text-xs font-semibold text-slate-900 mb-2">
+              Kalkaji, New Delhi Office Location
+            </p>
+            <KalkajiOfficeMap />
+          </div>
         </div>
       </div>
 
@@ -1977,32 +2185,167 @@ function LegalDocumentView({ slug }: { slug: 'privacy-policy' | 'terms' }) {
   const isPrivacy = slug === 'privacy-policy';
   return (
     <section className="max-w-4xl mx-auto px-6 py-16">
-      <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-10 space-y-5">
-        <p className="text-xs font-semibold text-blue-700">Legal & Compliance</p>
-        <h1 className="text-3xl font-bold text-slate-900">
-          {isPrivacy
-            ? 'Privacy Policy & DPDP Act Data Protection'
-            : 'Terms & Conditions of SaaS Service'}
-        </h1>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          {isPrivacy
-            ? 'Software Solutions Technology processes organizational employee, student, attendance, and payroll records strictly as a Data Processor on behalf of each subscribing tenant organization under India’s Digital Personal Data Protection (DPDP) Act.'
-            : 'Subscriptions to Smart HRMS are licensed per organization tenant with configurable employee/student limits, uptime commitments, and role-based security boundaries.'}
-        </p>
-        <div className="space-y-3 text-sm text-slate-700 pt-4 border-t border-slate-100">
-          <p>
-            <strong>1. Tenant Data Isolation:</strong> Each customer organization operates in an
-            isolated Firestore tenant partition protected by verified authentication and strict
-            ownership security rules.
+      <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-10 space-y-6">
+        <div className="border-b border-slate-200 pb-5">
+          <p className="text-xs font-semibold text-blue-700 mb-1">
+            Legal & Compliance · SOFTWARE SOLUTIONS TECHNOLOGY
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            {isPrivacy
+              ? 'Privacy Policy & DPDP Act Data Protection'
+              : 'Terms & Conditions of SaaS Service'}
+          </h1>
+          <p className="text-xs font-mono text-slate-600 mt-2">
+            NAME OF ENTERPRISE: SOFTWARE SOLUTIONS TECHNOLOGY · UDYAM REGISTRATION NUMBER:
+            UDYAM-DL-08-0125659
+          </p>
+          <p className="text-xs text-slate-600 mt-1">
+            Location: Virtual Office, Kalkaji, New Delhi · Operations: New Delhi, Mumbai &
+            Bangalore · Enterprise Licensing & RFP Desk
+          </p>
+        </div>
+
+        {isPrivacy ? (
+          <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
+            <p>
+              <strong>SOFTWARE SOLUTIONS TECHNOLOGY</strong> (UDYAM Registration No.:{' '}
+              <span className="font-mono">UDYAM-DL-08-0125659</span>) processes organizational
+              employee, student, biometric attendance, and payroll records strictly as a Data
+              Processor on behalf of each subscribing tenant organization in alignment with India’s
+              Digital Personal Data Protection (DPDP) Act.
+            </p>
+            <p>
+              <strong>1. Tenant Data Isolation & Retention:</strong> Each customer organization
+              operates in an isolated tenant partition protected by verified authentication and
+              strict ownership security rules. Customer administrators may export records in CSV or
+              printable formats at any time.
+            </p>
+            <p>
+              <strong>2. Security & Encryption:</strong> All dashboard and portal traffic uses
+              HTTPS transport encryption, verified authentication tokens, and role-scoped access
+              controls.
+            </p>
+            <p>
+              <strong>3. Google Maps Platform Integration:</strong> Location map displays on our
+              website utilize Google Maps Platform APIs and are subject to the{' '}
+              <a
+                href="https://maps.google.com/help/terms_maps/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-700 underline"
+              >
+                Google Maps / Google Earth Additional Terms of Service
+              </a>{' '}
+              and{' '}
+              <a
+                href="https://policies.google.com/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-700 underline"
+              >
+                Google Privacy Policy
+              </a>
+              .
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
+            <p>
+              These Terms & Conditions govern access to and commercial subscription of{' '}
+              <strong>Smart HRMS – Workforce & School Management System</strong> operated by{' '}
+              <strong>SOFTWARE SOLUTIONS TECHNOLOGY</strong> (UDYAM Registration Number:{' '}
+              <span className="font-mono font-semibold">UDYAM-DL-08-0125659</span>), operating out
+              of Virtual Office, Kalkaji, New Delhi, with operations across New Delhi, Mumbai &
+              Bangalore.
+            </p>
+            <p>
+              <strong>1. Multi-Tenant SaaS License & Subdomains:</strong> Each subscribing corporate
+              enterprise or educational institution receives an isolated tenant workspace,
+              configurable role-based portals (Office HRMS, Employee Self-Service, School
+              Management & Parent Portal), and optional subdomain provisioning on{' '}
+              <span className="font-mono">softwaresolutiontechnology.com</span> or a customer-owned
+              domain.
+            </p>
+            <p>
+              <strong>2. Procurement, Quotations & Billing Terms:</strong> Official commercial
+              proposals, enterprise RFP quotes, and annual/monthly subscription invoices are issued
+              exclusively through our Enterprise Licensing & RFP Desk at{' '}
+              <a
+                href="mailto:sales@softwaresolutionstechnology.com"
+                className="text-blue-700 font-mono underline"
+              >
+                sales@softwaresolutionstechnology.com
+              </a>
+              . Subscriptions follow agreed active headcount/student limits, applicable GST rules,
+              and 90-day trial conversion terms where applicable.
+            </p>
+            <p>
+              <strong>3. Customer Data Ownership & Export Rights:</strong> All organizational records
+              (employee master data, attendance logs, statutory PF/ESI/PT/TDS rules, payroll
+              registers, student admissions, and fee receipts) remain the exclusive property of the
+              subscribing customer. Administrators may export their records in CSV or printable
+              formats at any time.
+            </p>
+            <p>
+              <strong>4. Technical Support & SLA:</strong> Production support, biometric terminal
+              sync troubleshooting, and onboarding engineering assistance are handled through{' '}
+              <a
+                href="mailto:technicalsupport@softwaresolutionstechnology.com"
+                className="text-blue-700 font-mono underline"
+              >
+                technicalsupport@softwaresolutionstechnology.com
+              </a>{' '}
+              according to the tenant’s active subscription tier.
+            </p>
+            <p>
+              <strong>5. Acceptable Use & Security Boundaries:</strong> Customers must maintain
+              confidentiality of administrator credentials and use the platform solely for lawful
+              HR, payroll, attendance, and educational administration. Automated scraping, reverse
+              engineering, or unauthorized cross-tenant access attempts are strictly prohibited.
+            </p>
+            <p>
+              <strong>6. Mapping & Location Services Disclosure:</strong> Interactive office location
+              maps embedded on this site integrate Google Maps Platform features and are subject to
+              the Google Maps / Google Earth Additional Terms of Service and Google Privacy Policy.
+            </p>
+            <p>
+              <strong>7. Governing Law & Jurisdiction:</strong> These Terms & Conditions are governed
+              by the laws of India. Any disputes arising out of or in connection with Smart HRMS
+              licensing or services shall be subject to the exclusive jurisdiction of the competent
+              courts in New Delhi, India.
+            </p>
+          </div>
+        )}
+
+        <div className="pt-5 border-t border-slate-200 bg-slate-50 rounded-lg p-4 text-xs text-slate-700 space-y-1.5">
+          <p className="font-semibold text-slate-900">
+            Official Legal & Enterprise Contact Desk — SOFTWARE SOLUTIONS TECHNOLOGY
           </p>
           <p>
-            <strong>2. Retention & Authorized Exports:</strong> Organization administrators retain full
-            ownership of their records and may export employee, attendance, payroll, student, and
-            fee ledgers in CSV or printable formats at any time.
+            Location: Virtual Office, Kalkaji, New Delhi · New Delhi, Mumbai & Bangalore Operations
           </p>
           <p>
-            <strong>3. Security Controls:</strong> All traffic uses HTTPS encryption, verified
-            authentication tokens, and least-privilege role enforcement.
+            Procurement (For Quotations):{' '}
+            <a
+              href="mailto:sales@softwaresolutionstechnology.com"
+              className="text-blue-700 font-mono hover:underline"
+            >
+              sales@softwaresolutionstechnology.com
+            </a>{' '}
+            · Technical Support:{' '}
+            <a
+              href="mailto:technicalsupport@softwaresolutionstechnology.com"
+              className="text-blue-700 font-mono hover:underline"
+            >
+              technicalsupport@softwaresolutionstechnology.com
+            </a>{' '}
+            · General Inquiry:{' '}
+            <a
+              href="mailto:Rekha@softwaresolutionstechnology.com"
+              className="text-blue-700 font-mono hover:underline"
+            >
+              Rekha@softwaresolutionstechnology.com
+            </a>
           </p>
         </div>
       </div>

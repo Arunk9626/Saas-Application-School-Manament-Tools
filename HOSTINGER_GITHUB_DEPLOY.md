@@ -23,11 +23,13 @@ This repository includes an automated GitHub Actions pipeline (`.github/workflow
    - `HOSTINGER_FTP_USERNAME`
    - `HOSTINGER_FTP_PASSWORD`
    - `HOSTINGER_SERVER_DIR` (optional, defaults to `./public_html/`)
-3. Every `git push` to `main` automatically runs `npm ci`, `npm run build`, and uploads `dist/` (including `.htaccess` and generated images) live to `softwaresolutiontechnology.com`.
+   - `VITE_GOOGLE_MAPS_API_KEY` (for the Kalkaji Office Google Map)
+3. Every `git push` to `main` automatically runs on **Node.js 24** (`npm ci`, `npm run build`) and uploads `dist/` (including `.htaccess` and generated images) live to `softwaresolutiontechnology.com`.
 
-### Method B: Hostinger hPanel Node.js / Git Web Hosting
-1. In **Hostinger hPanel → Advanced → Git** (or **Websites → Deploy Node.js / Git App**), connect your GitHub repository (`main` branch).
-2. Set Build Command to `npm install && npm run build` and Output Directory to `dist`.
+### Method B: Hostinger hPanel Node.js (Up to Node.js 24) / Git Web Hosting
+1. In **Hostinger hPanel → Websites → Deploy Node.js / Git App** (or **Advanced → Git**), connect your GitHub repository (`main` branch).
+2. Select **Node.js 24** (auto-detected via `.nvmrc`, `.node-version`, and `package.json`).
+3. Set Build Command to `npm install && npm run build`, Output Directory to `dist` (or Start Command `npm start` for Node.js Web App hosting), and add `VITE_GOOGLE_MAPS_API_KEY` in Environment Variables.
 
 ## Step 3: Enable Google Sign-In on Your Live Domain
 In **Firebase Console → Authentication → Settings → Authorized domains**, add:
