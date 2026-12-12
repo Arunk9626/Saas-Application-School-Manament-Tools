@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Building2,
@@ -58,9 +58,12 @@ function ImageFrame({
     <img
       src={src}
       alt={alt}
+      draggable={false}
       referrerPolicy="no-referrer"
+      onDragStart={(e) => e.preventDefault()}
+      onContextMenu={(e) => e.preventDefault()}
       onError={() => setFailed(true)}
-      className={className}
+      className={`${className} select-none`}
     />
   );
 }
@@ -81,6 +84,27 @@ export function PublicWebsite() {
   const [solutionsOpen, setSolutionsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+        const key = e.key.toLowerCase();
+        if (key === 's' || key === 'u') {
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const isCopyAllowedTarget = (target: EventTarget | null) => {
+    const el = target as HTMLElement | null;
+    if (!el) return false;
+    return Boolean(
+      el.closest('input, textarea, select, a[href^="mailto:"], .allow-copy')
+    );
+  };
+
   const goPage = (slug: PublicPageSlug) => {
     setSolutionsOpen(false);
     setMobileMenuOpen(false);
@@ -88,9 +112,21 @@ export function PublicWebsite() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div
+      className="min-h-screen flex flex-col bg-slate-50 text-slate-900 protected-content"
+      onContextMenu={(e) => {
+        if (!isCopyAllowedTarget(e.target)) {
+          e.preventDefault();
+        }
+      }}
+      onCopy={(e) => {
+        if (!isCopyAllowedTarget(e.target)) {
+          e.preventDefault();
+        }
+      }}
+    >
       {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 red-bold-zone">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single text element wordmark */}
           <button
@@ -379,7 +415,8 @@ export function PublicWebsite() {
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
             <p>
               © {new Date().getFullYear()} SOFTWARE SOLUTIONS TECHNOLOGY (UDYAM-DL-08-0125659). All
-              rights reserved · Virtual Office, Kalkaji, New Delhi.
+              Rights Reserved · Protected under Copyright Act, 1957 · Virtual Office, Kalkaji, New
+              Delhi.
             </p>
             <div className="flex flex-wrap items-center gap-5">
               <button
@@ -478,6 +515,7 @@ function HomeLandingView({ goPage }: { goPage: (slug: PublicPageSlug) => void })
 
   return (
     <div>
+      <div className="red-bold-zone">
       {/* Hero Section */}
       <section className="bg-white border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
@@ -1110,6 +1148,7 @@ function HomeLandingView({ goPage }: { goPage: (slug: PublicPageSlug) => void })
           </div>
         </div>
       </section>
+      </div>
 
       {/* Enterprise Registration, Contact Desks & Kalkaji Location Map */}
       <section className="bg-slate-50 border-t border-slate-200 py-14">
@@ -1241,7 +1280,7 @@ function PricingSection({
   const gstAmount = Math.round(estimatedMonthly * 0.18);
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-16">
+    <section className="max-w-7xl mx-auto px-6 py-16 red-bold-zone">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
         <div>
           <p className="text-xs font-semibold text-blue-700 mb-2">SaaS Subscription & GST Billing</p>
@@ -1326,7 +1365,7 @@ function PricingSection({
         <div className="lg:col-span-5 flex flex-wrap items-center justify-between gap-4 lg:pl-6 lg:border-l lg:border-slate-200">
           <div>
             <p className="text-xs text-slate-500">Estimated {cycle} plan + 18% GST</p>
-            <p className="text-2xl font-bold font-mono tabular-nums text-slate-900">
+            <p className="text-2xl font-bold font-mono tabular-nums text-blue-800 pricing-amount">
               {formatINR(estimatedMonthly)}
               <span className="text-xs font-normal text-slate-500"> / mo + {formatINR(gstAmount)} GST</span>
             </p>
@@ -1358,7 +1397,7 @@ function PricingSection({
               </div>
               <p className="text-xs text-slate-600 mb-5">{tier.audience}</p>
               <div className="pb-5 mb-5 border-b border-slate-100">
-                <p className="text-3xl font-bold font-mono tabular-nums text-slate-900">
+                <p className="text-3xl font-bold font-mono tabular-nums text-blue-800 pricing-amount">
                   {formatINR(Math.round(tier.monthlyINR * (cycleMultiplier[cycle] || 1)))}
                   <span className="text-xs font-normal text-slate-500"> / base mo</span>
                 </p>
@@ -1472,7 +1511,7 @@ function TrialOnboardingView({
   };
 
   return (
-    <section className="max-w-3xl mx-auto px-6 py-16">
+    <section className="max-w-3xl mx-auto px-6 py-16 red-bold-zone">
       <div className="mb-8">
         <p className="text-xs font-semibold text-blue-700 mb-2">Automated Customer Onboarding</p>
         <h1 className="text-3xl font-bold text-slate-900 mb-2">
@@ -1704,7 +1743,7 @@ function ProductDemoView({ goPage }: { goPage: (slug: PublicPageSlug) => void })
   const { navigate } = usePlatform();
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-16">
+    <section className="max-w-7xl mx-auto px-6 py-16 red-bold-zone">
       <div className="max-w-3xl mb-12">
         <p className="text-xs font-semibold text-blue-700 mb-2">Interactive Sandbox Tour</p>
         <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">
@@ -1812,7 +1851,7 @@ function TestimonialsView({ goPage }: { goPage: (slug: PublicPageSlug) => void }
   ];
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-16">
+    <section className="max-w-7xl mx-auto px-6 py-16 red-bold-zone">
       <div className="max-w-2xl mb-10">
         <p className="text-xs font-semibold text-blue-700 mb-2">Verified Customer Outcomes</p>
         <h1 className="text-3xl font-bold text-slate-900 mb-3">
@@ -1881,19 +1920,21 @@ function ContactAndDemoView({
   return (
     <section className="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div className="lg:col-span-5 space-y-6">
-        <p className="text-xs font-semibold text-blue-700">
-          {mode === 'request-demo' ? 'Schedule Product Demonstration' : 'Contact Software Solutions Technology'}
-        </p>
-        <h1 className="text-3xl font-bold text-slate-900">
-          {mode === 'request-demo'
-            ? 'Book a Live Smart HRMS Architecture Walkthrough'
-            : 'Speak with Our SaaS & Deployment Engineering Team'}
-        </h1>
-        <p className="text-sm text-slate-600 leading-relaxed">
-          Whether you are onboarding a 50-person corporate office, a multi-shift manufacturing plant,
-          or a 3,000-student campus on softwaresolutiontechnology.com, our team configures your
-          tenant end-to-end.
-        </p>
+        <div className="red-bold-zone space-y-4">
+          <p className="text-xs font-semibold text-blue-700">
+            {mode === 'request-demo' ? 'Schedule Product Demonstration' : 'Contact Software Solutions Technology'}
+          </p>
+          <h1 className="text-3xl font-bold text-slate-900">
+            {mode === 'request-demo'
+              ? 'Book a Live Smart HRMS Architecture Walkthrough'
+              : 'Speak with Our SaaS & Deployment Engineering Team'}
+          </h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Whether you are onboarding a 50-person corporate office, a multi-shift manufacturing plant,
+            or a 3,000-student campus on softwaresolutiontechnology.com, our team configures your
+            tenant end-to-end.
+          </p>
+        </div>
 
         <div className="space-y-4 pt-4 border-t border-slate-200 text-sm text-slate-700">
           <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1.5">
@@ -1978,7 +2019,7 @@ function ContactAndDemoView({
         </div>
       </div>
 
-      <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-8">
+      <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-8 red-bold-zone">
         {done ? (
           <div className="py-10 text-center space-y-3">
             <p className="text-lg font-bold text-slate-900">Inquiry Saved Successfully</p>
@@ -2092,7 +2133,7 @@ function LoginPortalView({
   goPage: (slug: PublicPageSlug) => void;
 }) {
   return (
-    <section className="max-w-4xl mx-auto px-6 py-16">
+    <section className="max-w-4xl mx-auto px-6 py-16 red-bold-zone">
       <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-10">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-slate-200">
           <div>
@@ -2184,7 +2225,7 @@ function LoginPortalView({
 function LegalDocumentView({ slug }: { slug: 'privacy-policy' | 'terms' }) {
   const isPrivacy = slug === 'privacy-policy';
   return (
-    <section className="max-w-4xl mx-auto px-6 py-16">
+    <section className="max-w-4xl mx-auto px-6 py-16 red-bold-zone">
       <div className="bg-white border border-slate-200 rounded-xl p-8 lg:p-10 space-y-6">
         <div className="border-b border-slate-200 pb-5">
           <p className="text-xs font-semibold text-blue-700 mb-1">
@@ -2314,6 +2355,17 @@ function LegalDocumentView({ slug }: { slug: 'privacy-policy' | 'terms' }) {
               licensing or services shall be subject to the exclusive jurisdiction of the competent
               courts in New Delhi, India.
             </p>
+            <p>
+              <strong>8. Copyright, Anti-Cloning & Search Crawler Policy:</strong> All content,
+              source code, UI architecture, brand materials, and visual media on this website are
+              copyrighted intellectual property of <strong>SOFTWARE SOLUTIONS TECHNOLOGY</strong>{' '}
+              (UDYAM-DL-08-0125659). Unauthorized cloning, bulk copying, or commercial mirroring is
+              prohibited under the Indian Copyright Act, 1957. Legitimate search engines and social
+              preview crawlers (Googlebot, Bingbot, and standard indexing bots) are explicitly
+              permitted to crawl and index public pages via{' '}
+              <span className="font-mono">/robots.txt</span> and{' '}
+              <span className="font-mono">/sitemap.xml</span>.
+            </p>
           </div>
         )}
 
@@ -2363,7 +2415,7 @@ function GenericSubPageView({
   const { navigate } = usePlatform();
 
   return (
-    <section className="max-w-7xl mx-auto px-6 py-16">
+    <section className="max-w-7xl mx-auto px-6 py-16 red-bold-zone">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch mb-14">
         <div className="lg:col-span-6 flex flex-col justify-center">
           <p className="text-xs font-semibold text-blue-700 mb-2">{spec.kicker}</p>

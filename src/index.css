@@ -35,3 +35,38 @@
     display: none !important;
   }
 }
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.protected-content {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.protected-content input,
+.protected-content textarea,
+.protected-content select,
+.protected-content a[href^="mailto:"],
+.protected-content .allow-copy {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.red-bold-zone .font-bold,
+.red-bold-zone strong,
+.red-bold-zone b {
+  color: #dc2626;
+}
+
+.red-bold-zone .bg-slate-900 .font-bold {
+  color: #f87171;
+}
+
+.red-bold-zone .pricing-amount {
+  color: #1e40af;
+}
+
